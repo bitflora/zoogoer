@@ -17,4 +17,7 @@ As your zoo grows, you can build areas dedicated to specific kinds of animals. T
 *   Monster Lovers, who are a bit too into monsters.
 *   Star Gazers, who want to see animals from other dimensions.
 
-This is best played along side mods that add a lot of new animals, and has built-in integration with Alex's Mobs, ZAWA, Exotic Birds, Aquaculture 2, Naturalist, Unusual Prehistory, Unusual Prehistory 2, Jurassic Saga, Genetic Animals, Crazy Chocobos, The Endergetic Expansion, Ad Astra, and others.
+This is best played along side mods that add a lot of new animals, and has built-in integration with Alex's Mobs, Unusual Fish, Critters and Companions, Alex's Caves, Upgrade Aquatic, Environmental, ZAWA, Exotic Birds, Aquaculture 2, Naturalist, Unusual Prehistory, Unusual Prehistory 2, Jurassic Saga, Genetic Animals, Crazy Chocobos, The Endergetic Expansion, Ad Astra, and others.
+
+
+See [mob compatibility scores](docs/mob-compatibility-scores.md) for verified releases, per-animal score comparisons, and version limits for the additional integrations.
