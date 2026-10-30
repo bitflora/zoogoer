@@ -5,7 +5,7 @@ import net.bitflora.zoogoer.entity.custom.ZooGoerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -17,7 +17,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -103,17 +105,16 @@ public class ReturnAndDepositGoal extends Goal {
     private void tryDeposit() {
         Level level = this.mob.level();
 
-        // NeoForge 1.21.1: use level.getCapability() instead of blockEntity.getCapability()
-        IItemHandler itemHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, targetBlock, null);
+        ResourceHandler<ItemResource> itemHandler = level.getCapability(Capabilities.Item.BLOCK, targetBlock, null);
         if (itemHandler != null) {
             final int donation = this.mob.calculatePrimaryDonation();
             ItemStack emeralds = new ItemStack(Items.EMERALD, donation);
 
             // Try to insert the emeralds
             if (emeralds.getCount() > 0) {
-                ItemStack remainder = insertItems(itemHandler, emeralds);
+                int inserted = insertItems(itemHandler, emeralds);
 
-                if (remainder.getCount() > 0) {
+                if (inserted < emeralds.getCount()) {
                     level.playSound(null, targetBlock,
                         net.minecraft.sounds.SoundEvents.VILLAGER_NO,
                         net.minecraft.sounds.SoundSource.BLOCKS,
@@ -135,7 +136,7 @@ public class ReturnAndDepositGoal extends Goal {
                         LOGGER.info("Loot generated: {} stacks", lootItems.size());
                         for (ItemStack lootItem : lootItems) {
                             tipGiven = true;
-                            ItemStack lootRemainder = insertItems(itemHandler, lootItem);
+                            insertItems(itemHandler, lootItem);
                         }
                     }
                     if (tipGiven) {
@@ -149,14 +150,14 @@ public class ReturnAndDepositGoal extends Goal {
         }
     }
 
-    private ItemStack insertItems(IItemHandler itemHandler, ItemStack stack) {
-        ItemStack remaining = stack.copy();
-
-        for (int slot = 0; slot < itemHandler.getSlots() && !remaining.isEmpty(); slot++) {
-            remaining = itemHandler.insertItem(slot, remaining, false);
+    /**
+     * Inserts as much of the stack as possible, returning the amount actually inserted.
+     */
+    private int insertItems(ResourceHandler<ItemResource> itemHandler, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
         }
-
-        return remaining;
+        return ResourceHandlerUtil.insertStacking(itemHandler, ItemResource.of(stack), stack.getCount(), null);
     }
 
 
@@ -164,7 +165,7 @@ public class ReturnAndDepositGoal extends Goal {
         Level level = this.mob.level();
 
         // Replace with your custom loot table resource location
-        ResourceLocation lootTableLocation = ResourceLocation.fromNamespaceAndPath(ZooGoerMod.MOD_ID, tablePath);
+        Identifier lootTableLocation = Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, tablePath);
         LOGGER.info("loot table for {}: {}", this.mob, tablePath);
 
         // Get the loot table from the server's reloadable registries (1.21+ API)

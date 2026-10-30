@@ -1,7 +1,7 @@
 package net.bitflora.zoogoer.sound;
 
 import net.bitflora.zoogoer.ZooGoerMod;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -24,7 +24,7 @@ public class ModSounds {
 
 
     private static DeferredHolder<SoundEvent, SoundEvent> registerSoundEvent(String name) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ZooGoerMod.MOD_ID, name);
+        Identifier id = Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
     }
 

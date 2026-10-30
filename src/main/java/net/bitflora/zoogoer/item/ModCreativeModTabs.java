@@ -1,7 +1,6 @@
 package net.bitflora.zoogoer.item;
 
 import net.bitflora.zoogoer.ZooGoerMod;
-import net.bitflora.zoogoer.block.ModBlocks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;

@@ -1,19 +1,20 @@
 package net.bitflora.zoogoer.data;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import net.bitflora.zoogoer.ZooGoerMod;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,9 +27,8 @@ import java.util.Map;
 import java.util.Optional;
 
 @EventBusSubscriber(modid = ZooGoerMod.MOD_ID)
-public class EntityValuesManager extends SimpleJsonResourceReloadListener {
+public class EntityValuesManager extends SimpleJsonResourceReloadListener<JsonElement> {
     private static final Logger LOGGER = LoggerFactory.getLogger(EntityValuesManager.class);
-    private static final Gson GSON = new Gson();
 
     private Map<TagKey<EntityType<?>>, Double> entityTagValues = new HashMap<>();
     private Map<EntityType<?>, Double> individualEntityValues = new HashMap<>();
@@ -43,17 +43,17 @@ public class EntityValuesManager extends SimpleJsonResourceReloadListener {
     static public EntityValuesManager STAR_VALUES = new EntityValuesManager("animal_scores/star_watcher");
 
     public EntityValuesManager(String pDirectory) {
-        super(GSON, pDirectory);
+        super(ExtraCodecs.JSON, FileToIdConverter.json(pDirectory));
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> resourceLocationJsonElementMap,
+    protected void apply(Map<Identifier, JsonElement> resourceLocationJsonElementMap,
                         ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         entityTagValues.clear();
         individualEntityValues.clear();
 
-        for (Map.Entry<ResourceLocation, JsonElement> entry : resourceLocationJsonElementMap.entrySet()) {
-            ResourceLocation resourceLocation = entry.getKey();
+        for (Map.Entry<Identifier, JsonElement> entry : resourceLocationJsonElementMap.entrySet()) {
+            Identifier resourceLocation = entry.getKey();
             JsonElement jsonElement = entry.getValue();
 
             try {
@@ -71,7 +71,7 @@ public class EntityValuesManager extends SimpleJsonResourceReloadListener {
                             if (identifier.startsWith("#")) {
                                 // It's a tag reference
                                 String tagName = identifier.substring(1); // Remove the #
-                                ResourceLocation tagLocation = ResourceLocation.parse(tagName);
+                                Identifier tagLocation = Identifier.parse(tagName);
                                 TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, tagLocation);
 
                                 entityTagValues.put(tagKey, value);
@@ -81,8 +81,8 @@ public class EntityValuesManager extends SimpleJsonResourceReloadListener {
                             } else {
                                 // It's an individual entity type
                                 try {
-                                    ResourceLocation entityLocation = ResourceLocation.parse(identifier);
-                                    EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(entityLocation);
+                                    Identifier entityLocation = Identifier.parse(identifier);
+                                    EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(entityLocation);
 
                                     if (entityType != null) {
                                         individualEntityValues.put(entityType, value);
@@ -117,7 +117,7 @@ public class EntityValuesManager extends SimpleJsonResourceReloadListener {
         EntityType<?> entityType = entity.getType();
 
         // Debug logging
-        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
+        Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
         LOGGER.debug("Checking entity: {} (type: {})", entity.getClass().getSimpleName(), entityId);
 
         // First check individual entity values (higher priority)
@@ -166,11 +166,12 @@ public class EntityValuesManager extends SimpleJsonResourceReloadListener {
     }
 
     @SubscribeEvent
-    public static void onAddReloadListeners(AddReloadListenerEvent event) {
-        event.addListener(BASE_VALUES);
-        event.addListener(BIRD_VALUES);
-        event.addListener(FISH_VALUES);
-        event.addListener(HERP_VALUES);
-        event.addListener(MONSTER_VALUES);
+    public static void onAddReloadListeners(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, "animal_scores/base"), BASE_VALUES);
+        event.addListener(Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, "animal_scores/bird"), BIRD_VALUES);
+        event.addListener(Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, "animal_scores/fish_lover"), FISH_VALUES);
+        event.addListener(Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, "animal_scores/herp_fan"), HERP_VALUES);
+        event.addListener(Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, "animal_scores/monster_watcher"), MONSTER_VALUES);
+        event.addListener(Identifier.fromNamespaceAndPath(ZooGoerMod.MOD_ID, "animal_scores/star_watcher"), STAR_VALUES);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "zoogoer:zoo_donation_barrel_block",
+    "E": "minecraft:emerald_block",
+    "R": "minecraft:blue_dye",
+    "X": "#minecraft:fishes"
+  },
+  "pattern": [
+    "RXR",
+    "RBR",
+    "RER"
+  ],
+  "result": {
+    "id": "zoogoer:fish_donation_barrel_block"
+  },
+  "show_notification": true
+}

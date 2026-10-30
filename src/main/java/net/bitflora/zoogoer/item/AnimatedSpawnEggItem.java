@@ -3,16 +3,18 @@ package net.bitflora.zoogoer.item;
 import net.bitflora.zoogoer.entity.ai.SteveWanderGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -30,16 +32,11 @@ import org.slf4j.LoggerFactory;
 public class AnimatedSpawnEggItem extends Item {
     private static final Logger LOGGER = LoggerFactory.getLogger(AnimatedSpawnEggItem.class);
     private final Supplier<? extends EntityType<? extends Mob>> entityTypeSupplier;
-    private final int backgroundColor;
-    private final int highlightColor;
     private static final int ANIMATION_DURATION = 300; // 15 seconds (300 ticks)
 
-    public AnimatedSpawnEggItem(Supplier<? extends EntityType<? extends Mob>> entityType,
-                                int backgroundColor, int highlightColor, Properties properties) {
+    public AnimatedSpawnEggItem(Supplier<? extends EntityType<? extends Mob>> entityType, Properties properties) {
         super(properties);
         this.entityTypeSupplier = entityType;
-        this.backgroundColor = backgroundColor;
-        this.highlightColor = highlightColor;
     }
 
     @Override
@@ -77,7 +74,7 @@ public class AnimatedSpawnEggItem extends Item {
         timer.schedule(new TimerTask() {
             @Override
             public void run() {
-                level.getServer().tell(new net.minecraft.server.TickTask(
+                level.getServer().schedule(new net.minecraft.server.TickTask(
                     level.getServer().getTickCount() + 1,
                     () -> {
                         if (task.tick()) {
@@ -91,14 +88,6 @@ public class AnimatedSpawnEggItem extends Item {
         }, 50);
 
 
-    }
-
-    public int getBackgroundColor() {
-        return this.backgroundColor;
-    }
-
-    public int getHighlightColor() {
-        return this.highlightColor;
     }
 
     // Inner class to track animation state
@@ -149,7 +138,7 @@ public class AnimatedSpawnEggItem extends Item {
                 timer.schedule(new TimerTask() {
                     @Override
                     public void run() {
-                        level.getServer().tell(new net.minecraft.server.TickTask(
+                        level.getServer().schedule(new net.minecraft.server.TickTask(
                             level.getServer().getTickCount(),
                             () -> {
                                 spawnMobWithFinalAnimation();
@@ -270,7 +259,7 @@ public class AnimatedSpawnEggItem extends Item {
             level.playSound(null, spawnPos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.NEUTRAL, 0.8F, 1.2F);
 
             // Finally spawn the mob
-            Mob entity = entityType.create(level, null, spawnPos, MobSpawnType.SPAWN_EGG, true, false);
+            Mob entity = entityType.create(level, null, spawnPos, EntitySpawnReason.SPAWN_ITEM_USE, true, false);
             if (entity != null) {
                 level.addFreshEntity(entity);
                 level.gameEvent(player, GameEvent.ENTITY_PLACE, spawnPos);
@@ -283,7 +272,7 @@ public class AnimatedSpawnEggItem extends Item {
             double offsetZ = (level.random.nextDouble() - 0.5) * 2.0;
 
             level.sendParticles(
-                ParticleTypes.DRAGON_BREATH,
+                PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F),
                 pos.x + offsetX,
                 pos.y + offsetY,
                 pos.z + offsetZ,
@@ -328,7 +317,9 @@ public class AnimatedSpawnEggItem extends Item {
                 double offsetX = Math.cos(angle) * radius;
                 double offsetZ = Math.sin(angle) * radius;
 
-                SimpleParticleType particle = random.nextBoolean() ? ParticleTypes.DRAGON_BREATH : ParticleTypes.SOUL_FIRE_FLAME;
+                ParticleOptions particle = random.nextBoolean()
+                        ? PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F)
+                        : ParticleTypes.SOUL_FIRE_FLAME;
 
                 level.sendParticles(
                     particle,

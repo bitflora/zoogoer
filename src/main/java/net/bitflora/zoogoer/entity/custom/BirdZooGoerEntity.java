@@ -3,7 +3,7 @@ package net.bitflora.zoogoer.entity.custom;
 
 import net.bitflora.zoogoer.data.EntityValuesManager;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;

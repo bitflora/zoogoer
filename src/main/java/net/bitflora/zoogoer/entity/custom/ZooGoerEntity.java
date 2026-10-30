@@ -4,13 +4,14 @@ import net.bitflora.zoogoer.data.EntityValuesManager;
 import net.bitflora.zoogoer.entity.ModEntities;
 import net.bitflora.zoogoer.entity.ai.*;
 import net.bitflora.zoogoer.util.ModTags;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -24,17 +25,19 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
@@ -57,7 +60,7 @@ import org.slf4j.LoggerFactory;
 public class ZooGoerEntity extends AbstractVillager {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractVillager.class);
     private BlockPos origin;
-    private Map<ResourceLocation, Integer> speciesCount = new HashMap<>();
+    private Map<Identifier, Integer> speciesCount = new HashMap<>();
     private Set<UUID> countedEntities = new HashSet<>();
 
     double score = 0.0;
@@ -81,7 +84,7 @@ public class ZooGoerEntity extends AbstractVillager {
     }
 
     public void noticeMob(@Nonnull LivingEntity entity) {
-        ResourceLocation entityType = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        Identifier entityType = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         UUID entityId = entity.getUUID();
 
         if (!entity.getType().is(ModTags.Entities.ZOO_GOER_IGNORED_SPECIES)) {
@@ -142,87 +145,36 @@ public class ZooGoerEntity extends AbstractVillager {
         this.refreshDimensions();
     }
 
-    // NBT Save/Load methods for persistence
+    private static final Codec<Map<Identifier, Integer>> SPECIES_COUNT_CODEC =
+            Codec.unboundedMap(Identifier.CODEC, Codec.INT);
+
+    // Save/Load methods for persistence
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
-        // Save origin position
         if (this.origin != null) {
-            compound.putInt("OriginX", this.origin.getX());
-            compound.putInt("OriginY", this.origin.getY());
-            compound.putInt("OriginZ", this.origin.getZ());
+            output.store("Origin", BlockPos.CODEC, this.origin);
         }
 
-        // Save score
-        compound.putDouble("Score", this.score);
+        output.putDouble("Score", this.score);
 
-        // Save species counts
-        CompoundTag speciesTag = new CompoundTag();
-        for (Map.Entry<ResourceLocation, Integer> entry : this.speciesCount.entrySet()) {
-            speciesTag.putInt(entry.getKey().toString(), entry.getValue());
-        }
-        compound.put("SpeciesCount", speciesTag);
+        output.store("SpeciesCount", SPECIES_COUNT_CODEC, this.speciesCount);
 
-        // Save counted entities
-        long[] entityIds = this.countedEntities.stream()
-            .mapToLong(uuid -> uuid.getMostSignificantBits())
-            .toArray();
-        long[] entityIds2 = this.countedEntities.stream()
-            .mapToLong(uuid -> uuid.getLeastSignificantBits())
-            .toArray();
-        compound.putLongArray("CountedEntitiesMSB", entityIds);
-        compound.putLongArray("CountedEntitiesLSB", entityIds2);
+        output.store("CountedEntities", UUIDUtil.CODEC.listOf(), List.copyOf(this.countedEntities));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
 
-        // Load origin position
-        if (compound.contains("OriginX") && compound.contains("OriginY") && compound.contains("OriginZ")) {
-            int x = compound.getInt("OriginX");
-            int y = compound.getInt("OriginY");
-            int z = compound.getInt("OriginZ");
-            var origin = new BlockPos(x, y, z);
-            this.setOrigin(origin);
-        }
+        input.read("Origin", BlockPos.CODEC).ifPresent(this::setOrigin);
 
-        // Load score
-        if (compound.contains("Score")) {
-            this.score = compound.getDouble("Score");
-        }
+        this.score = input.getDoubleOr("Score", 0.0);
 
-        // Load species counts
-        if (compound.contains("SpeciesCount")) {
-            CompoundTag speciesTag = compound.getCompound("SpeciesCount");
-            this.speciesCount.clear();
-            for (String key : speciesTag.getAllKeys()) {
-                int count = speciesTag.getInt(key);
-                this.speciesCount.put(ResourceLocation.parse(key), count);
-            }
-        }
+        this.speciesCount = new HashMap<>(input.read("SpeciesCount", SPECIES_COUNT_CODEC).orElseGet(Map::of));
 
-        // Load counted entities
-        if (compound.contains("CountedEntitiesMSB") && compound.contains("CountedEntitiesLSB")) {
-            long[] entityIdsMSB = compound.getLongArray("CountedEntitiesMSB");
-            long[] entityIdsLSB = compound.getLongArray("CountedEntitiesLSB");
-            this.countedEntities.clear();
-            for (int i = 0; i < Math.min(entityIdsMSB.length, entityIdsLSB.length); i++) {
-                this.countedEntities.add(new UUID(entityIdsMSB[i], entityIdsLSB[i]));
-            }
-        }
-
-        // Handle legacy data from old format
-        if (compound.contains("DetectedSpecies") && this.speciesCount.isEmpty()) {
-            String speciesString = compound.getString("DetectedSpecies");
-            if (!speciesString.isEmpty()) {
-                String[] speciesArray = speciesString.split(";");
-                for (String species : speciesArray) {
-                    this.speciesCount.put(ResourceLocation.parse(species), 1);
-                }
-            }
-        }
+        this.countedEntities = new HashSet<>(input.read("CountedEntities", UUIDUtil.CODEC.listOf()).orElseGet(List::of));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -272,7 +224,7 @@ public class ZooGoerEntity extends AbstractVillager {
     }
 
     @Override
-    protected void updateTrades() {
+    protected void updateTrades(ServerLevel level) {
     }
 
     @Override

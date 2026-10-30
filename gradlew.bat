@@ -76,8 +76,7 @@ set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
 
 del ..\..\curseforge\minecraft\Instances\Debug\mods\zoogoer-*.jar
 del ..\..\curseforge\minecraft\Instances\Zookeeper\mods\zoogoer-*.jar
-copy build\libs\*.jar ..\..\curseforge\minecraft\Instances\Debug\mods\
-copy build\libs\*.jar ..\..\curseforge\minecraft\Instances\Zookeeper\mods\
+copy build\libs\*.jar ..\..\curseforge\minecraft\Instances\Zoogoer1.21.11test\mods\
 
 :end
 @rem End local scope for the variables with windows NT shell

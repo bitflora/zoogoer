@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,12 +34,6 @@ public class ZooDonationBarrelBlock extends BaseEntityBlock {
     @Override
     public MapCodec<? extends ZooDonationBarrelBlock> codec() {
         return CODEC;
-    }
-
-    public ZooDonationBarrelBlock() {
-        this(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.WOOD)
-            .strength(1.3F, 3.0F));
     }
 
     public ZooDonationBarrelBlock(BlockBehaviour.Properties properties) {
@@ -60,7 +54,7 @@ public class ZooDonationBarrelBlock extends BaseEntityBlock {
                 ((ServerPlayer) player).openMenu(spawnerEntity);
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -68,7 +62,7 @@ public class ZooDonationBarrelBlock extends BaseEntityBlock {
         super.randomTick(state, level, pos, random);
 
         // 10% chance to spawn mob each random tick
-        if (random.nextFloat() < 0.1F && !level.isNight()) {
+        if (random.nextFloat() < 0.1F && level.isBrightOutside()) {
             spawnZooGoer(level, pos);
         }
     }
@@ -90,7 +84,7 @@ public class ZooDonationBarrelBlock extends BaseEntityBlock {
         ZooGoerEntity walker = getEntityType(level);
         walker.setOrigin(spawnerPos);
         walker.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
-        walker.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.SPAWNER, null);
+        walker.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.SPAWNER, null);
 
         level.addFreshEntityWithPassengers(walker);
     }
@@ -100,22 +94,8 @@ public class ZooDonationBarrelBlock extends BaseEntityBlock {
         return new ZooDonationBarrelBlockEntity(pos, state);
     }
 
-    @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.getBlock() != newState.getBlock()) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof ZooDonationBarrelBlockEntity spawnerEntity) {
-                // Drop items when block is broken
-                spawnerEntity.drops();
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
-        }
-    }
+    // Contents are dropped automatically on removal by BlockEntity.preRemoveSideEffects
+    // since the block entity implements Container.
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {

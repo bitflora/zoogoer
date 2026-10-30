@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "e": {
-      "tag": "forge:eggs"
-    },
-    "E": {
-      "item": "minecraft:emerald_block"
-    }
+    "e": "#minecraft:eggs",
+    "E": "minecraft:emerald_block"
   },
   "pattern": [
     "EEE",
@@ -15,7 +11,7 @@
     "EEE"
   ],
   "result": {
-    "item": "zoogoer:steve_spawn_egg"
+    "id": "zoogoer:steve_spawn_egg"
   },
   "show_notification": true
 }
