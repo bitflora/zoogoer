@@ -87,7 +87,7 @@ public class ZooGoerEntity extends AbstractVillager {
         Identifier entityType = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         UUID entityId = entity.getUUID();
 
-        if (!entity.getType().is(ModTags.Entities.ZOO_GOER_IGNORED_SPECIES)) {
+        if (!entity.is(ModTags.Entities.ZOO_GOER_IGNORED_SPECIES)) {
             // Only count if we haven't seen this specific entity before
             if (!this.countedEntities.contains(entityId)) {
                 this.countedEntities.add(entityId);

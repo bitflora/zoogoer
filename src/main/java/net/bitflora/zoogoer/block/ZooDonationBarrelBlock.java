@@ -21,20 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class ZooDonationBarrelBlock extends BaseEntityBlock {
-
-    public static final MapCodec<ZooDonationBarrelBlock> CODEC = simpleCodec(ZooDonationBarrelBlock::new);
-
-    @Override
-    public MapCodec<? extends ZooDonationBarrelBlock> codec() {
-        return CODEC;
-    }
 
     public ZooDonationBarrelBlock(BlockBehaviour.Properties properties) {
         super(properties);

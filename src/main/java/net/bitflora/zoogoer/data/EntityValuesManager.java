@@ -130,7 +130,7 @@ public class EntityValuesManager extends SimpleJsonResourceReloadListener<JsonEl
         // Then check tag values
         for (Map.Entry<TagKey<EntityType<?>>, Double> entry : entityTagValues.entrySet()) {
             TagKey<EntityType<?>> tag = entry.getKey();
-            boolean hasTag = entityType.is(tag);
+            boolean hasTag = entityType.builtInRegistryHolder().is(tag);
             LOGGER.debug("  Tag {} - matches: {}", tag.location(), hasTag);
 
             if (hasTag) {

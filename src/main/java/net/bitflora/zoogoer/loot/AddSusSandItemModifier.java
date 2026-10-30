@@ -4,6 +4,7 @@ import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -13,6 +14,7 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class AddSusSandItemModifier extends LootModifier {
@@ -21,19 +23,13 @@ public class AddSusSandItemModifier extends LootModifier {
             .fieldOf("item").forGetter(m -> m.item)).apply(inst, AddSusSandItemModifier::new)));
     private final Item item;
 
-    public AddSusSandItemModifier(LootItemCondition[] conditionsIn, Item item) {
-        super(conditionsIn);
+    public AddSusSandItemModifier(Optional<Holder<LootItemCondition>> condition, int priority, Item item) {
+        super(condition, priority);
         this.item = item;
     }
 
     @Override
     protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        for(LootItemCondition condition : this.conditions) {
-            if(!condition.test(context)) {
-                return generatedLoot;
-            }
-        }
-
         if(context.getRandom().nextFloat() < 0.5f) { // 50% WAY TOO HIGH!
             generatedLoot.clear();
             generatedLoot.add(new ItemStack(this.item));

@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 version = mod_version
@@ -13,8 +13,8 @@ base {
     archivesName = mod_id
 }
 
-// NeoForge 1.21.11 requires Java 21
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// Minecraft 26.x requires Java 25
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 

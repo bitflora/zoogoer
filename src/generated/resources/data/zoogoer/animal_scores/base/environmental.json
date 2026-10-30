@@ -1,0 +1,13 @@
+{
+    "environmental:deer": 1,
+    "environmental:duck": 1,
+    "environmental:koi": 1,
+    "environmental:pinecone_golem": 2,
+    "environmental:reindeer": 1,
+    "environmental:slabfish": 1,
+    "environmental:tapir": 2,
+    "environmental:yak": 2,
+    "environmental:zebra": 1,
+    "environmental:zonkey": 0.3,
+    "environmental:zorse": 0.3
+}

@@ -46,7 +46,7 @@ public class ReturnAndDepositGoal extends Goal {
         Level level = this.mob.level();
 
         // Check if it's nighttime (time between 13000 and 23000)
-        long dayTime = level.getDayTime() % 24000;
+        long dayTime = level.getOverworldClockTime() % 24000;
         boolean isNight = dayTime >= 13000 && dayTime <= 23000;
 
         // Only activate during night and if we haven't deposited yet today
@@ -63,7 +63,7 @@ public class ReturnAndDepositGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         Level level = this.mob.level();
-        long dayTime = level.getDayTime() % 24000;
+        long dayTime = level.getOverworldClockTime() % 24000;
         boolean isNight = dayTime >= 13000 && dayTime <= 23000;
 
         return isNight;

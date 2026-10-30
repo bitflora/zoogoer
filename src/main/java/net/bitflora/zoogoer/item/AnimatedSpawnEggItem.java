@@ -176,10 +176,10 @@ public class AnimatedSpawnEggItem extends Item {
             // Rising particles
             if (currentTick % 5 == 0) {
                 for (int i = 0; i < 3; i++) {
-                    double offsetX = (level.random.nextDouble() - 0.5) * 1.0;
-                    double offsetZ = (level.random.nextDouble() - 0.5) * 1.0;
+                    double offsetX = (level.getRandom().nextDouble() - 0.5) * 1.0;
+                    double offsetZ = (level.getRandom().nextDouble() - 0.5) * 1.0;
 
-                    SimpleParticleType particle = level.random.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME;
+                    SimpleParticleType particle = level.getRandom().nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME;
 
                     level.sendParticles(
                         particle,
@@ -197,8 +197,8 @@ public class AnimatedSpawnEggItem extends Item {
             if (progress > 0.3 && currentTick % 2 == 0) {
                 int beamCount = (int)((progress - 0.3) * 30);
                 for (int i = 0; i < beamCount; i++) {
-                    double angle = level.random.nextDouble() * Math.PI * 2;
-                    double distance = level.random.nextDouble() * 2.0;
+                    double angle = level.getRandom().nextDouble() * Math.PI * 2;
+                    double distance = level.getRandom().nextDouble() * 2.0;
 
                     double startX = pos.x + Math.cos(angle) * distance;
                     double startZ = pos.z + Math.sin(angle) * distance;
@@ -209,12 +209,12 @@ public class AnimatedSpawnEggItem extends Item {
                         double beamX = startX + (pos.x - startX) * beamProgress;
                         double beamZ = startZ + (pos.z - startZ) * beamProgress;
 
-                        SimpleParticleType particle = level.random.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME;
+                        SimpleParticleType particle = level.getRandom().nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME;
 
                         level.sendParticles(
                             particle,
                             beamX,
-                            pos.y + 0.5 + level.random.nextDouble() * 2.0,
+                            pos.y + 0.5 + level.getRandom().nextDouble() * 2.0,
                             beamZ,
                             1,
                             (pos.x - startX) * 0.1,
@@ -235,7 +235,7 @@ public class AnimatedSpawnEggItem extends Item {
             }
 
             if (progress < 0.7) {
-                if (level.random.nextInt(10) == 1) {
+                if (level.getRandom().nextInt(10) == 1) {
                     renderExplosion(1);
                 }
             }else if (progress >= 0.7 && progress <= 0.85) {
@@ -250,8 +250,8 @@ public class AnimatedSpawnEggItem extends Item {
 
         private void spawnMobWithFinalAnimation() {
             // renderExplosion();
-            renderVerticalLightBeams(level.random);
-            renderRadialLightBeams(level.random);
+            renderVerticalLightBeams(level.getRandom());
+            renderRadialLightBeams(level.getRandom());
             // renderFirework();
 
             // Final dramatic sound
@@ -267,9 +267,9 @@ public class AnimatedSpawnEggItem extends Item {
         }
 
         private void renderDragonBreath(float progress) {
-            double offsetX = (level.random.nextDouble() - 0.5) * 2.0;
-            double offsetY = level.random.nextDouble() * progress * 2.0;
-            double offsetZ = (level.random.nextDouble() - 0.5) * 2.0;
+            double offsetX = (level.getRandom().nextDouble() - 0.5) * 2.0;
+            double offsetY = level.getRandom().nextDouble() * progress * 2.0;
+            double offsetZ = (level.getRandom().nextDouble() - 0.5) * 2.0;
 
             level.sendParticles(
                 PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F),
@@ -285,13 +285,13 @@ public class AnimatedSpawnEggItem extends Item {
         private void renderExplosion(int amount) {
             // Create massive explosion effect
             for (int i = 0; i < amount; i++) {
-                double offsetX = (level.random.nextDouble() - 0.5) * 3.0;
-                double offsetY = level.random.nextDouble() * 3.0;
-                double offsetZ = (level.random.nextDouble() - 0.5) * 3.0;
+                double offsetX = (level.getRandom().nextDouble() - 0.5) * 3.0;
+                double offsetY = level.getRandom().nextDouble() * 3.0;
+                double offsetZ = (level.getRandom().nextDouble() - 0.5) * 3.0;
 
-                double velocityX = (level.random.nextDouble() - 0.5) * 0.5;
-                double velocityY = level.random.nextDouble() * 0.5;
-                double velocityZ = (level.random.nextDouble() - 0.5) * 0.5;
+                double velocityX = (level.getRandom().nextDouble() - 0.5) * 0.5;
+                double velocityY = level.getRandom().nextDouble() * 0.5;
+                double velocityZ = (level.getRandom().nextDouble() - 0.5) * 0.5;
 
                 level.sendParticles(
                     ParticleTypes.EXPLOSION,
@@ -311,8 +311,8 @@ public class AnimatedSpawnEggItem extends Item {
             // Massive vertical light beams shooting up
             for (int i = 0; i < 25; i++) {
                 double height = i * 0.3;
-                double angle = level.random.nextDouble() * Math.PI * 2;
-                double radius = 0.2 + level.random.nextDouble() * 0.4;
+                double angle = level.getRandom().nextDouble() * Math.PI * 2;
+                double radius = 0.2 + level.getRandom().nextDouble() * 0.4;
 
                 double offsetX = Math.cos(angle) * radius;
                 double offsetZ = Math.sin(angle) * radius;
@@ -361,9 +361,9 @@ public class AnimatedSpawnEggItem extends Item {
         private void renderFirework(int amount) {
             // Firework burst
             for (int i = 0; i < amount; i++) {
-                double velocityX = (level.random.nextDouble() - 0.5) * 0.7;
-                double velocityY = level.random.nextDouble() * 0.7;
-                double velocityZ = (level.random.nextDouble() - 0.5) * 0.7;
+                double velocityX = (level.getRandom().nextDouble() - 0.5) * 0.7;
+                double velocityY = level.getRandom().nextDouble() * 0.7;
+                double velocityZ = (level.getRandom().nextDouble() - 0.5) * 0.7;
 
                 level.sendParticles(
                     ParticleTypes.SOUL_FIRE_FLAME,
