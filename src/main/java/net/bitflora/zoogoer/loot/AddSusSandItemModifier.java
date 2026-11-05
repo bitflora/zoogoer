@@ -19,8 +19,11 @@ import java.util.function.Supplier;
 
 public class AddSusSandItemModifier extends LootModifier {
     public static final Supplier<MapCodec<AddSusSandItemModifier>> CODEC = Suppliers.memoize(()
-            -> RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(BuiltInRegistries.ITEM.byNameCodec()
-            .fieldOf("item").forGetter(m -> m.item)).apply(inst, AddSusSandItemModifier::new)));
+            -> RecordCodecBuilder.mapCodec(inst -> inst.group(
+                    ModLootModifiers.conditionCodec().forGetter(modifier -> modifier.condition),
+                    ModLootModifiers.PRIORITY_CODEC.forGetter(AddSusSandItemModifier::priority),
+                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(modifier -> modifier.item)
+            ).apply(inst, AddSusSandItemModifier::new)));
     private final Item item;
 
     public AddSusSandItemModifier(Optional<Holder<LootItemCondition>> condition, int priority, Item item) {

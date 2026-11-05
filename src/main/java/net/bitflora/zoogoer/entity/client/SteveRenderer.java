@@ -8,12 +8,16 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 public class SteveRenderer extends HumanoidMobRenderer<SteveEntity, AvatarRenderState, PlayerModel> {
 
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath("zoogoer", "textures/entity/steve_entity.png");
+    private static final PlayerSkin SKIN = PlayerSkin.insecure(
+            new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath("zoogoer", "entity/steve_entity")),
+            null, null, PlayerModelType.WIDE);
 
     public SteveRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
@@ -26,12 +30,14 @@ public class SteveRenderer extends HumanoidMobRenderer<SteveEntity, AvatarRender
 
     @Override
     public Identifier getTextureLocation(AvatarRenderState state) {
-        return TEXTURE;
+        return state.skin.body().texturePath();
     }
 
     @Override
     public void extractRenderState(SteveEntity entity, AvatarRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        // The avatar renderer uses the skin from the extracted state.
+        state.skin = SKIN;
         // Show all outer-layer model parts (hat, jacket, sleeves, pants)
         state.showHat = true;
         state.showJacket = true;

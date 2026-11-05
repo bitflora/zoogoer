@@ -175,8 +175,7 @@ public class ReturnAndDepositGoal extends Goal {
         // Create loot context
         LootParams.Builder lootParamsBuilder = new LootParams.Builder((ServerLevel) level)
             .withParameter(LootContextParams.THIS_ENTITY, this.mob)
-            .withParameter(LootContextParams.ORIGIN, this.mob.position())
-            .withOptionalParameter(LootContextParams.BLOCK_ENTITY, level.getBlockEntity(targetBlock));
+            .withParameter(LootContextParams.ORIGIN, this.mob.position());
 
         LootParams lootParams = lootParamsBuilder.create(LootContextParamSets.CHEST);
 

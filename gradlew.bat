@@ -74,9 +74,9 @@ set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
 @rem Execute Gradle
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*
 
-del ..\..\curseforge\minecraft\Instances\Debug\mods\zoogoer-*.jar
-del ..\..\curseforge\minecraft\Instances\Zookeeper\mods\zoogoer-*.jar
-copy build\libs\*.jar ..\..\curseforge\minecraft\Instances\Zoogoer1.21.11test\mods\
+@rem del ..\..\curseforge\minecraft\Instances\Debug\mods\zoogoer-*.jar
+@rem del ..\..\curseforge\minecraft\Instances\Zookeeper\mods\zoogoer-*.jar
+copy build\libs\*.jar ..\..\curseforge\minecraft\Instances\Zoogoer-26.3\mods\
 
 :end
 @rem End local scope for the variables with windows NT shell
